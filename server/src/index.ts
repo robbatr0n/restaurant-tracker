@@ -1,21 +1,12 @@
 import Fastify from 'fastify'
-import cookie from '@fastify/cookie'
-import jwt from '@fastify/jwt'
 import 'dotenv/config'
+import authPlugin from './plugins/auth.js'
+import authRoutes from './routes/auth.js'
 
-const app = Fastify({
-  logger: true,
-})
+const app = Fastify({ logger: true })
 
-// plugins
-app.register(cookie)
-app.register(jwt, {
-  secret: process.env.JWT_SECRET!,
-  cookie: {
-    cookieName: 'refreshToken',
-    signed: false,
-  },
-})
+app.register(authPlugin)
+app.register(authRoutes)
 
 app.get('/health', async () => {
   return { status: 'ok' }
@@ -25,6 +16,7 @@ const start = async () => {
   try {
     await app.listen({
       port: Number(process.env.PORT) || 3000,
+      // 0.0.0.0 binds to all network interfaces
       host: '0.0.0.0',
     })
   } catch (err) {
