@@ -1,0 +1,38 @@
+info:
+  name: Create one
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/restaurants"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Gymkhana",
+        "cuisine": "Indian",
+        "city": "London",
+        "address": "42 Albemarle St, London",
+        "priceRange": "£££",
+        "source": "NYT list",
+        "status": "want_to_try",
+        "notes": "Apparently incredible lamb chops"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const data = res.getBody()
+        bru.setVar('restaurantId', data.id)
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
