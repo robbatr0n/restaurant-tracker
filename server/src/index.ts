@@ -1,14 +1,16 @@
 import Fastify from 'fastify'
-import 'dotenv/config'
 import authPlugin from './plugins/auth.js'
 import authRoutes from './routes/auth.js'
 import restaurantRoutes from './routes/restaurants.js'
+import placesRoutes from './routes/places.js'
+import 'dotenv/config'
 
 const app = Fastify({ logger: true })
 
 app.register(authPlugin)
 app.register(authRoutes)
 app.register(restaurantRoutes)
+app.register(placesRoutes)
 
 app.get('/health', async () => {
   return { status: 'ok' }

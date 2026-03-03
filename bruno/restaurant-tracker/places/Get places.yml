@@ -1,0 +1,22 @@
+info:
+  name: Get places
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/places/autocomplete?input=gymkhana"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  params:
+    - name: input
+      value: gymkhana
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
