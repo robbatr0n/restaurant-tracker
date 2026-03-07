@@ -28,20 +28,18 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config
 
-    // _retry flag prevents infinite loops if refresh itself returns 401
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Don't retry auth endpoints — avoids infinite loops
+    const isAuthEndpoint = originalRequest.url?.includes('/auth/')
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true
 
       try {
-        // Attempt to get a new access token using the refresh token cookie
         const { data } = await api.post('/auth/refresh')
         localStorage.setItem('accessToken', data.accessToken)
-
-        // Retry the original request with the new token
         originalRequest.headers.Authorization = `Bearer ${data.accessToken}`
         return api(originalRequest)
       } catch {
-        // Refresh failed — clear token and redirect to login
         localStorage.removeItem('accessToken')
         window.location.href = '/login'
       }
@@ -50,5 +48,4 @@ api.interceptors.response.use(
     return Promise.reject(error)
   }
 )
-
 export default api
