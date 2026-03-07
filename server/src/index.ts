@@ -1,4 +1,5 @@
 import Fastify from 'fastify'
+import cors from '@fastify/cors'
 import authPlugin from './plugins/auth.js'
 import authRoutes from './routes/auth.js'
 import restaurantRoutes from './routes/restaurants.js'
@@ -6,6 +7,11 @@ import placesRoutes from './routes/places.js'
 import 'dotenv/config'
 
 const app = Fastify({ logger: true })
+
+app.register(cors, {
+  origin: process.env.CLIENT_URL ?? 'http://localhost:5173',
+  credentials: true,
+})
 
 app.register(authPlugin)
 app.register(authRoutes)
